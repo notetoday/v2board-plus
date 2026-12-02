@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Utils\TicketSanitizer;
 use Illuminate\Database\Eloquent\Model;
 
 class Ticket extends Model
@@ -13,4 +14,9 @@ class Ticket extends Model
         'created_at' => 'timestamp',
         'updated_at' => 'timestamp'
     ];
+
+    public function getSubjectAttribute($value)
+    {
+        return TicketSanitizer::clean($value);
+    }
 }

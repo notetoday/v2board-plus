@@ -14,6 +14,7 @@ use App\Services\TicketService;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Utils\Dict;
+use App\Utils\TicketSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -222,6 +223,7 @@ class TicketController extends Controller
 
     private function sendNotify(Ticket $ticket, string $message, $userid = null)
 	{
+		$message = TicketSanitizer::clean($message);
 		$telegramService = new TelegramService();
 		if (!empty($userid)) {
 			$user = User::find($userid);
