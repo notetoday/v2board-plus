@@ -8,6 +8,7 @@ use App\Http\Requests\Staff\UserUpdate;
 use App\Jobs\SendEmailJob;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
@@ -54,6 +55,10 @@ class UserController extends Controller
             $params['group_id'] = $plan->group_id;
         }
 
+        if (isset($params['banned']) && (int)$params['banned'] === 1) {
+            (new AuthService($user))->removeAllSession();
+        }
+
         try {
             $user->update($params);
         } catch (\Exception $e) {
@@ -95,10 +100,17 @@ class UserController extends Controller
         $sort = $request->input('sort') ? $request->input('sort') : 'created_at';
         $builder = User::orderBy($sort, $sortType);
         $this->filter($request, $builder);
+        $users = $builder->get();
         try {
-            $builder->update([
-                'banned' => 1
-            ]);
+            foreach ($users as $user) {
+                if ($user->is_admin || $user->is_staff) {
+                    continue;
+                }
+                (new AuthService($user))->removeAllSession();
+                $user->update([
+                    'banned' => 1
+                ]);
+            }
         } catch (\Exception $e) {
             abort(500, '处理失败');
         }
