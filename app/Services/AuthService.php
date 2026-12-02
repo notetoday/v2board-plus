@@ -52,10 +52,12 @@ class AuthService
                     'id',
                     'email',
                     'is_admin',
-                    'is_staff'
+                    'is_staff',
+                    'banned'
                 ])
                     ->find($data['id']);
                 if (!$user) return false;
+                if ($user->banned) return false;
                 Cache::put($jwt, $user->toArray(), 3600);
             }
             return Cache::get($jwt);

@@ -34,6 +34,9 @@ class UserController extends Controller
         if (!$user) {
             abort(500, '用户不存在');
         }
+        if ($user->is_admin || $user->is_staff) {
+            abort(500, '无权操作该用户');
+        }
         if (User::where('email', $params['email'])->first() && $user->email !== $params['email']) {
             abort(500, '邮箱已被使用');
         }
